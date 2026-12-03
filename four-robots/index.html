@@ -212,6 +212,7 @@ code { font: 12.5px var(--mono); }
       </figure>
     </div>
     <section class="panel" id="detail"></section>
+    <p class="note" id="robot1-carpet"><a href="../#red-carpet-trials"><span class="zh">观看机器人 1 的三次红地毯试跑与仿真对比</span><span class="en" lang="en">Watch Robot 1’s three carpet trials alongside simulation</span></a></p>
   </section>
 
   <section class="panel" id="compare">
@@ -499,6 +500,7 @@ function show(animate) {
     const r = Wv.robot(c), w = walkOf(c); r.torso.visible = true; W.r = r; W.w = w; W.t = 0; W.hold = 0; W.fx = null; W.T = (w.n - 1) / w.hz;
     trail.geometry.setAttribute('position', new THREE.BufferAttribute(w.trail, 3)); $('#wSeek').max = W.T; Wv.dirty = true;
   }
+  $('#robot1-carpet').hidden = state.build !== 0;
   renderTabs(); renderDetail(); markLane();
   try { if (location.hash !== '#' + b.hash) history.replaceState(null, '', '#' + b.hash); } catch (e) {}
 }
