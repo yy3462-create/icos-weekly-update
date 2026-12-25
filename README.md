@@ -21,3 +21,8 @@ To update: replace the files on github.com (*Add file → Upload files*), then *
 - `assembly-v83-spring-bolt/`: focused spring / sliding bolt / M2×6 stop-screw assembly animation.
 - Includes a 54-second GIF and a standalone offline ZIP. The two existing tray assembly pages are unchanged.
 - CAD meshes and nominal dimensions illustrate the assembly; this is not physical fit or durability qualification.
+
+## Velocity tracking, real and simulated (23 December 2026)
+
+- `velocity-sim2real/`: nine 10-second walks of two robots on carpet at commanded speeds of 0.16, 0.20 and 0.30 m/s, each beside the same policy in simulation. English by default, `?lang=zh` for Chinese.
+- The home page shows the first 5 seconds of the best-matching walk of each robot (`robot1_first5s.mp4`, `candidate8_first5s.mp4`).

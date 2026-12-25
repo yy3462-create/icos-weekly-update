@@ -65,6 +65,10 @@ iframe{display:block;width:100%;border:0;background:var(--ground)}
 .subcap{color:var(--ink-2);font-size:14px;padding:10px 20px 12px;border-bottom:1px solid var(--line-2);max-width:none}
 .videobox{padding:16px 20px 20px;background:var(--ground)}
 .videobox video{display:block;width:100%;max-width:960px;max-height:76vh;margin:0 auto;border-radius:8px;background:#000}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.pair figure{margin:0}
+.videobox .pair video{max-width:none;height:auto;aspect-ratio:16/9;background:#fff}
+.pair figcaption{font-size:14px;color:var(--ink-2);padding-top:8px}
 .next{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start;padding:14px 18px;border:1px dashed var(--line);border-radius:10px}
 .next .eyebrow{padding-top:3px}
 .next ol{padding-left:1.2em;color:var(--ink-2);font-size:14.5px;max-width:110ch;display:flex;flex-direction:column;gap:3px}
@@ -90,6 +94,36 @@ iframe{display:block;width:100%;border:0;background:var(--ground)}
       <div class="fact"><b>3.15 kg</b><span>estimated robot mass with four legs, down from 3.55 kg</span></div>
     </div>
   </header>
+
+  <section class="panel" id="velocity-tracking" aria-labelledby="velocity-title">
+    <div class="cap">
+      <div>
+        <p class="eyebrow">23 Dec 2026 · Hardware trials</p>
+        <h2 id="velocity-title">Velocity tracking: the real robot beside its simulation</h2>
+        <p>Two robots are told how fast to walk, on carpet. Left is the real robot, right is the same policy with the same command in simulation, from the same camera angle. Shown here are the first 5 seconds of each robot’s best-matching walk. All nine 10-second walks are on the next page.</p>
+      </div>
+      <a class="open" href="velocity-sim2real/">All nine walks ↗</a>
+    </div>
+    <div class="videobox">
+      <div class="pair">
+        <figure>
+          <video controls autoplay muted loop playsinline preload="auto" width="1600" height="900" poster="velocity-sim2real/robot1_first5s.jpg" aria-label="Robot 1, told 0.20 m/s, real robot on the left and simulation on the right, no audio">
+            <source src="velocity-sim2real/robot1_first5s.mp4" type="video/mp4">
+            <a href="velocity-sim2real/robot1_first5s.mp4">Watch the video (MP4)</a>
+          </video>
+          <figcaption>Robot 1, told 0.20 m/s: 0.89 m real, 0.90 m simulated</figcaption>
+        </figure>
+        <figure>
+          <video controls autoplay muted loop playsinline preload="auto" width="1600" height="900" poster="velocity-sim2real/candidate8_first5s.jpg" aria-label="Candidate 8, told 0.30 m/s, real robot on the left and simulation on the right, no audio">
+            <source src="velocity-sim2real/candidate8_first5s.mp4" type="video/mp4">
+            <a href="velocity-sim2real/candidate8_first5s.mp4">Watch the video (MP4)</a>
+          </video>
+          <figcaption>Candidate 8, told 0.30 m/s: 0.86 m real, 0.95 m simulated</figcaption>
+        </figure>
+      </div>
+    </div>
+    <script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[autoplay]').forEach(function (v) { v.autoplay = false; v.pause(); });</script>
+  </section>
 
   <section class="panel" id="red-carpet-trials" aria-labelledby="carpet-title">
     <div class="cap">

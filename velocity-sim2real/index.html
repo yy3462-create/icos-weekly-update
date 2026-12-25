@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ICOS · Velocity tracking, real and simulated</title>
+<meta name="description" content="Two ICOS robots walk on carpet at a commanded speed. Each video shows the real robot beside the same policy in simulation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 2 29 9.5v13L16 30 3 22.5v-13z%27 fill=%27%230f7a8c%27/%3E%3Cpath d=%27M16 9l7 4v7l-7 4-7-4v-7z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --ground:#eef0ec; --panel:#f8f9f6; --ink:#1c2126; --ink-2:#4b5560; --ink-3:#77818b;
+  --line:#cfd5d2; --line-2:#e1e5e1; --accent:#0f7a8c; --accent-ink:#ffffff; --accent-soft:#dcebea;
+  --shadow:0 1px 2px rgba(20,30,40,.05),0 6px 20px rgba(20,30,40,.06);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --ground:#15181c; --panel:#1d2126; --ink:#e6e8e3; --ink-2:#a7afb8; --ink-3:#7d8791;
+    --line:#39414a; --line-2:#2a3138; --accent:#3fb4c6; --accent-ink:#0f1417; --accent-soft:#1f3a40;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root{--real:#962d3e;--sim:#186874}
+@media (prefers-color-scheme: dark){:root{--real:#e58a99;--sim:#62c0cd}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink)}
+body{font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+html[lang=en] .zh,html[lang=zh-CN] .en{display:none}
+.page{max-width:1440px;margin:0 auto;padding:22px 16px 48px;display:flex;flex-direction:column;gap:26px}
+h1,h2,h3,p,ul,figure{margin:0}
+a{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.lang button{font:inherit;font-size:13.5px;border:0;background:none;color:var(--ink-2);padding:5px 14px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.lang button:focus-visible,.thumb:focus-visible,video:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.lede{color:var(--ink-2);max-width:78ch;margin-top:10px}
+h2{font-size:21px;font-weight:600;line-height:1.3}
+.sec>p{color:var(--ink-2);max-width:88ch;margin-top:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:14px}
+.card,.player,.fig,.tbl{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff}
+figcaption{padding:14px 18px 16px}
+h3{font-size:17px;font-weight:600;line-height:1.35}
+h3 .legs{font-family:var(--mono);font-weight:400;font-size:14px;color:var(--ink-3);margin-left:4px;white-space:nowrap}
+h3 .told{float:right;font-family:var(--mono);font-weight:500;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.mini{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+.mini th,.mini td{text-align:left;padding:5px 0;border-top:1px solid var(--line-2);font-weight:400}
+.mini thead th,.mini thead td{border-top:0;font-weight:600;font-size:13.5px;padding-bottom:3px}
+.mini tbody th{color:var(--ink-2)}
+.mini .r{color:var(--real)} .mini .s{color:var(--sim)}
+.player{margin-top:14px}
+.player video{max-width:1160px;margin:0 auto}
+.cap{padding:12px 18px 14px;border-top:1px solid var(--line-2);min-height:3.6em}
+.grp{margin-top:16px}
+.gname{color:var(--ink-2);font-size:14px} .gname b{color:var(--ink);font-weight:600;margin-right:6px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.thumb{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.thumb span{display:block;padding:6px 10px 8px;font-size:14px;font-weight:500;line-height:1.35}
+.thumb small{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+.thumb small span,.thumb span span{display:inline;padding:0;font:inherit}
+html[lang=en] .thumb .zh,html[lang=zh-CN] .thumb .en{display:none}
+.thumb:hover{border-color:var(--accent)}
+.thumb[aria-current]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tbl{margin-top:14px;overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{text-align:left;padding:9px 16px;border-top:1px solid var(--line-2);font-weight:400;white-space:nowrap}
+.tbl thead th{border-top:0;font-size:13.5px;font-weight:600;white-space:normal;vertical-align:bottom}
+.fig{margin-top:14px;background:#fff}
+.fig img{display:block;width:100%;height:auto}
+ul{padding-left:1.2em;color:var(--ink-2);max-width:96ch;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){h3 .told{float:none;display:block} .thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="bar"><a href="../"><span class="en">← ICOS weekly update</span><span class="zh" lang="zh-CN">← ICOS 周报</span></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="zh-CN" aria-pressed="false">中文</button></div></div>
+    <p class="eyebrow" style="margin-top:18px"><span class="en">Hardware trials · 23 Dec 2026</span><span class="zh" lang="zh-CN">真机实测 · 2026-12-23</span></p>
+    <h1 style="margin-top:6px"><span class="en">Velocity tracking: the real robot beside its simulation</span><span class="zh" lang="zh-CN">速度跟踪：真机和仿真放在一起看</span></h1>
+    <p class="lede"><span class="en">Two robots that share one body are told how fast to walk, on carpet. In each video the left side is the real robot. The right side is the same policy with the same command in simulation, from the same camera angle.</span><span class="zh" lang="zh-CN">两台机器人共用同一个机身，在地毯上按指令速度走。每个视频左边是真机，右边是同一条策略、同一个指令的仿真，相机角度相同。</span></p>
+  </header>
+
+  <section class="sec">
+    <h2><span class="en">The closest 5 seconds of each robot</span><span class="zh" lang="zh-CN">每台机器人最吻合的 5 秒</span></h2>
+    <p><span class="en">The first 5 seconds of a walk, from standing. For each robot we show the walk where the real path stays nearest to the simulated one. The full walks are below.</span><span class="zh" lang="zh-CN">都是从站立起步的前 5 秒。每台机器人放的是真机路线离仿真最近的那一次，完整的 10 秒在下面。</span></p>
+    <div class="pair">
+<figure class="card">
+  <video controls autoplay muted loop playsinline preload="auto" width="1600" height="900" poster="robot1_first5s.jpg" aria-label="Robot 1, first 5 seconds: real robot on the left, simulation on the right, no audio"><source src="robot1_first5s.mp4" type="video/mp4"><a href="robot1_first5s.mp4"><span class="en">Watch the video (MP4)</span><span class="zh" lang="zh-CN">看视频（MP4）</span></a></video>
+  <figcaption>
+    <h3><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span> <span class="legs">3,3,3,3</span> <span class="told"><span class="en">told 0.20 m/s</span><span class="zh" lang="zh-CN">指令 0.20 m/s</span></span></h3>
+    <table class="mini"><thead><tr><td></td><th scope="col" class="r"><span class="en">Real</span><span class="zh" lang="zh-CN">真机</span></th><th scope="col" class="s"><span class="en">Simulation</span><span class="zh" lang="zh-CN">仿真</span></th></tr></thead><tbody>
+      <tr><th scope="row"><span class="en">Distance</span><span class="zh" lang="zh-CN">走了多远</span></th><td>0.89 m</td><td>0.90 m</td></tr>
+      <tr><th scope="row"><span class="en">Direction</span><span class="zh" lang="zh-CN">方向</span></th><td><span class="en">19° right</span><span class="zh" lang="zh-CN">右偏 19°</span></td><td><span class="en">15° right</span><span class="zh" lang="zh-CN">右偏 15°</span></td></tr>
+      <tr><th scope="row"><span class="en">Body turned</span><span class="zh" lang="zh-CN">车身转了</span></th><td><span class="en">14° left</span><span class="zh" lang="zh-CN">左转 14°</span></td><td><span class="en">26° left</span><span class="zh" lang="zh-CN">左转 26°</span></td></tr>
+    </tbody></table>
+  </figcaption>
+</figure>
+<figure class="card">
+  <video controls autoplay muted loop playsinline preload="auto" width="1600" height="900" poster="candidate8_first5s.jpg" aria-label="Candidate 8, first 5 seconds: real robot on the left, simulation on the right, no audio"><source src="candidate8_first5s.mp4" type="video/mp4"><a href="candidate8_first5s.mp4"><span class="en">Watch the video (MP4)</span><span class="zh" lang="zh-CN">看视频（MP4）</span></a></video>
+  <figcaption>
+    <h3><span class="en">Candidate 8</span><span class="zh" lang="zh-CN">候选 8</span> <span class="legs">4,3,3,2</span> <span class="told"><span class="en">told 0.30 m/s</span><span class="zh" lang="zh-CN">指令 0.30 m/s</span></span></h3>
+    <table class="mini"><thead><tr><td></td><th scope="col" class="r"><span class="en">Real</span><span class="zh" lang="zh-CN">真机</span></th><th scope="col" class="s"><span class="en">Simulation</span><span class="zh" lang="zh-CN">仿真</span></th></tr></thead><tbody>
+      <tr><th scope="row"><span class="en">Distance</span><span class="zh" lang="zh-CN">走了多远</span></th><td>0.86 m</td><td>0.95 m</td></tr>
+      <tr><th scope="row"><span class="en">Direction</span><span class="zh" lang="zh-CN">方向</span></th><td><span class="en">16° right</span><span class="zh" lang="zh-CN">右偏 16°</span></td><td><span class="en">19° right</span><span class="zh" lang="zh-CN">右偏 19°</span></td></tr>
+      <tr><th scope="row"><span class="en">Body turned</span><span class="zh" lang="zh-CN">车身转了</span></th><td><span class="en">54° left</span><span class="zh" lang="zh-CN">左转 54°</span></td><td><span class="en">63° left</span><span class="zh" lang="zh-CN">左转 63°</span></td></tr>
+    </tbody></table>
+  </figcaption>
+</figure>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="en">All nine walks, 10 seconds each</span><span class="zh" lang="zh-CN">全部九段，每段 10 秒</span></h2>
+    <p><span class="en">Pick a walk. The line on the floor is the path of the body. The circle is where the robot would be if it followed the command exactly.</span><span class="zh" lang="zh-CN">点一段来看。地上的线是机身走过的路，圆圈是完全跟上指令时该到的位置。</span></p>
+    <div class="player">
+      <video id="v" controls muted loop playsinline preload="none" width="1600" height="900" poster="robot1_d0s1_020.jpg" aria-label="Real robot on the left, simulation on the right, no audio"><source src="robot1_d0s1_020.mp4" type="video/mp4"></video>
+      <p class="cap" id="cap" aria-live="polite"><span class="en">Robot 1, told 0.20 m/s. Along the command it covered 1.88 m; the simulation covers 1.84 m. Direction: 14° right, simulation 8° right.</span><span class="zh" lang="zh-CN">Robot 1，指令 0.20 m/s。沿指令方向走了 1.88 m，仿真 1.84 m。方向：右偏 14°，仿真右偏 8°。</span></p>
+    </div>
+    <div class="grp"><p class="gname"><b><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span></b> <span class="en">four legs with three joints each, mirror-symmetric</span><span class="zh" lang="zh-CN">四条腿都是 3 个关节，左右对称</span></p><div class="thumbs"><a class="thumb" href="robot1_d0s1_016.mp4" data-src="robot1_d0s1_016.mp4" data-poster="robot1_d0s1_016.jpg" data-en="Robot 1, told 0.16 m/s. Along the command it covered 1.39 m; the simulation covers 1.65 m. Direction: 20° right, simulation 7° right." data-zh="Robot 1，指令 0.16 m/s。沿指令方向走了 1.39 m，仿真 1.65 m。方向：右偏 20°，仿真右偏 7°。"><img src="robot1_d0s1_016.jpg" width="960" height="540" loading="lazy" alt=""><span>0.16 m/s</span></a><a class="thumb" href="robot1_d0s1_020.mp4" data-src="robot1_d0s1_020.mp4" data-poster="robot1_d0s1_020.jpg" data-en="Robot 1, told 0.20 m/s. Along the command it covered 1.88 m; the simulation covers 1.84 m. Direction: 14° right, simulation 8° right." data-zh="Robot 1，指令 0.20 m/s。沿指令方向走了 1.88 m，仿真 1.84 m。方向：右偏 14°，仿真右偏 8°。" aria-current=true><img src="robot1_d0s1_020.jpg" width="960" height="540" loading="lazy" alt=""><span>0.20 m/s</span></a><a class="thumb" href="robot1_d0s1_020_second.mp4" data-src="robot1_d0s1_020_second.mp4" data-poster="robot1_d0s1_020_second.jpg" data-en="Robot 1, told 0.20 m/s. Along the command it covered 1.80 m; the simulation covers 1.84 m. Direction: 16° right, simulation 8° right." data-zh="Robot 1，指令 0.20 m/s。沿指令方向走了 1.80 m，仿真 1.84 m。方向：右偏 16°，仿真右偏 8°。"><img src="robot1_d0s1_020_second.jpg" width="960" height="540" loading="lazy" alt=""><span>0.20 m/s<small><span class="en">second walk</span><span class="zh" lang="zh-CN">第二次</span></small></span></a><a class="thumb" href="robot1_d0s1_030.mp4" data-src="robot1_d0s1_030.mp4" data-poster="robot1_d0s1_030.jpg" data-en="Robot 1, told 0.30 m/s. Along the command it covered 2.06 m; the simulation covers 2.03 m. Direction: 8° left, simulation 13° right." data-zh="Robot 1，指令 0.30 m/s。沿指令方向走了 2.06 m，仿真 2.03 m。方向：左偏 8°，仿真右偏 13°。"><img src="robot1_d0s1_030.jpg" width="960" height="540" loading="lazy" alt=""><span>0.30 m/s</span></a><a class="thumb" href="robot1_d1s1_020.mp4" data-src="robot1_d1s1_020.mp4" data-poster="robot1_d1s1_020.jpg" data-en="Robot 1, told 0.20 m/s. Along the command it covered 1.70 m; the simulation covers 1.93 m. Direction: 2° right, simulation 17° right." data-zh="Robot 1，指令 0.20 m/s。沿指令方向走了 1.70 m，仿真 1.93 m。方向：右偏 2°，仿真右偏 17°。"><img src="robot1_d1s1_020.jpg" width="960" height="540" loading="lazy" alt=""><span>0.20 m/s<small><span class="en">policy trained with a 20 ms delay</span><span class="zh" lang="zh-CN">训练时加 20 毫秒延迟的策略</span></small></span></a><a class="thumb" href="robot1_d1s2_020.mp4" data-src="robot1_d1s2_020.mp4" data-poster="robot1_d1s2_020.jpg" data-en="Robot 1, told 0.20 m/s. Along the command it covered 1.85 m; the simulation covers 2.11 m. Direction: 10° right, simulation 9° right." data-zh="Robot 1，指令 0.20 m/s。沿指令方向走了 1.85 m，仿真 2.11 m。方向：右偏 10°，仿真右偏 9°。"><img src="robot1_d1s2_020.jpg" width="960" height="540" loading="lazy" alt=""><span>0.20 m/s<small><span class="en">same, second seed</span><span class="zh" lang="zh-CN">同上，另一个种子</span></small></span></a></div></div><div class="grp"><p class="gname"><b><span class="en">Candidate 8</span><span class="zh" lang="zh-CN">候选 8</span></b> <span class="en">legs with 4, 3, 3 and 2 joints, asymmetric</span><span class="zh" lang="zh-CN">四条腿是 4、3、3、2 个关节，不对称</span></p><div class="thumbs"><a class="thumb" href="candidate8_016.mp4" data-src="candidate8_016.mp4" data-poster="candidate8_016.jpg" data-en="Candidate 8, told 0.16 m/s. Along the command it covered 0.72 m; the simulation covers 1.40 m. Direction: 31° right, simulation 25° right." data-zh="候选 8，指令 0.16 m/s。沿指令方向走了 0.72 m，仿真 1.40 m。方向：右偏 31°，仿真右偏 25°。"><img src="candidate8_016.jpg" width="960" height="540" loading="lazy" alt=""><span>0.16 m/s</span></a><a class="thumb" href="candidate8_020.mp4" data-src="candidate8_020.mp4" data-poster="candidate8_020.jpg" data-en="Candidate 8, told 0.20 m/s. Along the command it covered 1.07 m; the simulation covers 1.62 m. Direction: 27° right, simulation 13° right." data-zh="候选 8，指令 0.20 m/s。沿指令方向走了 1.07 m，仿真 1.62 m。方向：右偏 27°，仿真右偏 13°。"><img src="candidate8_020.jpg" width="960" height="540" loading="lazy" alt=""><span>0.20 m/s</span></a><a class="thumb" href="candidate8_030.mp4" data-src="candidate8_030.mp4" data-poster="candidate8_030.jpg" data-en="Candidate 8, told 0.30 m/s. Along the command it covered 1.90 m; the simulation covers 1.75 m. Direction: 11° right, simulation 2° left." data-zh="候选 8，指令 0.30 m/s。沿指令方向走了 1.90 m，仿真 1.75 m。方向：右偏 11°，仿真左偏 2°。"><img src="candidate8_030.jpg" width="960" height="540" loading="lazy" alt=""><span>0.30 m/s</span></a></div></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="en">Numbers after 10 seconds</span><span class="zh" lang="zh-CN">10 秒后的数字</span></h2>
+    <ul>
+      <li><span class="en">Robot 1 covers 84 to 102 % of the simulated distance along the command.</span><span class="zh" lang="zh-CN">Robot 1 沿指令方向走的距离是仿真的 84% 到 102%。</span></li>
+      <li><span class="en">Candidate 8 at 0.16 m/s takes the same route as its simulation at about half the speed. Why it is slower is still open.</span><span class="zh" lang="zh-CN">候选 8 在 0.16 m/s 时和仿真走同一条路，速度约为一半。为什么慢，还没有定论。</span></li>
+      <li><span class="en">Told 0.30 m/s, both robots reach about 0.2 m/s, on the floor and in simulation.</span><span class="zh" lang="zh-CN">指令 0.30 m/s 时，两台都只走到约 0.2 m/s，真机和仿真一样。</span></li>
+    </ul>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col"><span class="en">Walk</span><span class="zh" lang="zh-CN">哪一段</span></th><th scope="col"><span class="en">Told, m/s</span><span class="zh" lang="zh-CN">指令 m/s</span></th><th scope="col"><span class="en">Along the command, m<br>real / simulated</span><span class="zh" lang="zh-CN">沿指令方向 m<br>真机 / 仿真</span></th><th scope="col"><span class="en">Direction from the command<br>real / simulated</span><span class="zh" lang="zh-CN">和指令方向的夹角<br>真机 / 仿真</span></th><th scope="col"><span class="en">Tracking score, 1 = perfect<br>real / simulated</span><span class="zh" lang="zh-CN">跟踪得分，1 为满分<br>真机 / 仿真</span></th></tr></thead>
+      <tbody><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span></th><td>0.16</td><td>1.39 / 1.65</td><td><span class="en">20° right</span><span class="zh" lang="zh-CN">右偏 20°</span> / <span class="en">7° right</span><span class="zh" lang="zh-CN">右偏 7°</span></td><td>0.66 / 0.79</td></tr><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span></th><td>0.20</td><td>1.88 / 1.84</td><td><span class="en">14° right</span><span class="zh" lang="zh-CN">右偏 14°</span> / <span class="en">8° right</span><span class="zh" lang="zh-CN">右偏 8°</span></td><td>0.75 / 0.81</td></tr><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span> · <span class="en">second walk</span><span class="zh" lang="zh-CN">第二次</span></th><td>0.20</td><td>1.80 / 1.84</td><td><span class="en">16° right</span><span class="zh" lang="zh-CN">右偏 16°</span> / <span class="en">8° right</span><span class="zh" lang="zh-CN">右偏 8°</span></td><td>0.71 / 0.81</td></tr><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span></th><td>0.30</td><td>2.06 / 2.03</td><td><span class="en">8° left</span><span class="zh" lang="zh-CN">左偏 8°</span> / <span class="en">13° right</span><span class="zh" lang="zh-CN">右偏 13°</span></td><td>0.62 / 0.63</td></tr><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span> · <span class="en">policy trained with a 20 ms delay</span><span class="zh" lang="zh-CN">训练时加 20 毫秒延迟的策略</span></th><td>0.20</td><td>1.70 / 1.93</td><td><span class="en">2° right</span><span class="zh" lang="zh-CN">右偏 2°</span> / <span class="en">17° right</span><span class="zh" lang="zh-CN">右偏 17°</span></td><td>0.82 / 0.68</td></tr><tr><th scope="row"><span class="en">Robot 1</span><span class="zh" lang="zh-CN">Robot 1</span> · <span class="en">same, second seed</span><span class="zh" lang="zh-CN">同上，另一个种子</span></th><td>0.20</td><td>1.85 / 2.11</td><td><span class="en">10° right</span><span class="zh" lang="zh-CN">右偏 10°</span> / <span class="en">9° right</span><span class="zh" lang="zh-CN">右偏 9°</span></td><td>0.79 / 0.76</td></tr><tr><th scope="row"><span class="en">Candidate 8</span><span class="zh" lang="zh-CN">候选 8</span></th><td>0.16</td><td>0.72 / 1.40</td><td><span class="en">31° right</span><span class="zh" lang="zh-CN">右偏 31°</span> / <span class="en">25° right</span><span class="zh" lang="zh-CN">右偏 25°</span></td><td>0.38 / 0.55</td></tr><tr><th scope="row"><span class="en">Candidate 8</span><span class="zh" lang="zh-CN">候选 8</span></th><td>0.20</td><td>1.07 / 1.62</td><td><span class="en">27° right</span><span class="zh" lang="zh-CN">右偏 27°</span> / <span class="en">13° right</span><span class="zh" lang="zh-CN">右偏 13°</span></td><td>0.45 / 0.69</td></tr><tr><th scope="row"><span class="en">Candidate 8</span><span class="zh" lang="zh-CN">候选 8</span></th><td>0.30</td><td>1.90 / 1.75</td><td><span class="en">11° right</span><span class="zh" lang="zh-CN">右偏 11°</span> / <span class="en">2° left</span><span class="zh" lang="zh-CN">左偏 2°</span></td><td>0.61 / 0.52</td></tr></tbody>
+    </table></div>
+    <div class="fig"><img src="routes.png" width="2380" height="792" loading="lazy" alt="Routes seen from above for all nine walks: the real path in red and eight simulated runs in blue, with the command as a dashed line"></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="en">How it was measured</span><span class="zh" lang="zh-CN">怎么量的</span></h2>
+    <ul>
+      <li><span class="en">Real positions are read from the video, using the carpet tiles and a tape measure for scale, to about 1 to 2 cm.</span><span class="zh" lang="zh-CN">真机位置从录像里量，用地毯砖和卷尺定比例，误差约 1 到 2 厘米。</span></li>
+      <li><span class="en">The simulation runs the policy with the settings it was trained in. Numbers are the mean of eight runs; the videos show the run closest to their median.</span><span class="zh" lang="zh-CN">仿真用的是策略训练时的设置。表里是 8 次的平均，视频里是最接近中位数的一次。</span></li>
+      <li><span class="en">There is one real walk per setting, and two for Robot 1 at 0.20 m/s, so a few per cent of difference means little.</span><span class="zh" lang="zh-CN">每个条件只走了一次真机，Robot 1 在 0.20 m/s 走了两次，差几个百分点说明不了什么。</span></li>
+    </ul>
+  </section>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, v = document.getElementById('v'), cap = document.getElementById('cap');
+  var thumbs = [].slice.call(document.querySelectorAll('.thumb')), btn = [].slice.call(document.querySelectorAll('.lang button'));
+  function lang(l, push) {
+    root.lang = l;
+    btn.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === l)); });
+    if (push) history.replaceState(null, '', l === 'en' ? location.pathname : '?lang=zh');
+  }
+  btn.forEach(function (b) { b.addEventListener('click', function () { lang(b.dataset.l, true); }); });
+  if (/[?&]lang=zh/.test(location.search)) lang('zh-CN', false);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[autoplay]').forEach(function (v) { v.autoplay = false; v.pause(); });
+  thumbs.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      thumbs.forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'true');
+      v.poster = a.dataset.poster; v.src = a.dataset.src;
+      cap.children[0].textContent = a.dataset.en; cap.children[1].textContent = a.dataset.zh;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (v.getBoundingClientRect().top < 0) v.scrollIntoView({block: 'start', behavior: 'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
